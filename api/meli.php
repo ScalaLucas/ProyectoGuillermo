@@ -194,7 +194,13 @@ function meli_localidades(): array
 {
     $raw = @file_get_contents(MELI_LOCALIDADES_PATH);
     $cache = $raw ? json_decode($raw, true) : null;
-    if (is_array($cache) && ($cache['generado'] ?? 0) > time() - 30 * 86400) return $cache['lista'];
+    // Si ya hay un índice guardado se usa siempre, aunque tenga más de 30 días:
+    // los partidos y barrios casi no cambian, y rearmarlo lleva varios minutos
+    // (cientos de consultas a ML). Antes se rearmaba solo al vencer, en medio
+    // del guardado de una propiedad: el 2026-12-09 eso cortó dos altas (el
+    // panel daba error y la propiedad quedaba sin publicar en ML). Ahora solo
+    // se arma cuando no existe (para rearmarlo, borrar o renombrar el archivo).
+    if (is_array($cache) && !empty($cache['lista'])) return $cache['lista'];
 
     $ciudades = [];
     foreach (MELI_ESTADOS_GBA as $estado) {
@@ -607,6 +613,23 @@ function meli_construir_atributos(string $token, string $categoria, array $propi
         $usados[$id] = true;
     }
 
+    // 3) Subtipo de vivienda: dentro de "Casas" Mercado Libre distingue Casa /
+    //    Chalet / Dúplex / Tríplex / Ph ("Tipo de casa") y dentro de
+    //    "Departamentos" Departamento / Dúplex / Tríplex / Ph... ("Tipo de
+    //    departamento"). Sin este dato un Dúplex o Tríplex quedaba como una casa
+    //    común. Se manda solo si el valor existe en la lista de esa categoría.
+    $tipoNorm = meli_normalizar_texto((string)($propiedad['tipo'] ?? ''));
+    foreach (['HOUSE_PROPERTY_SUBTYPE', 'APARTMENT_PROPERTY_SUBTYPE'] as $id) {
+        if (isset($usados[$id]) || !isset($porId[$id]) || $tipoNorm === '') continue;
+        foreach ((array)($porId[$id]['values'] ?? []) as $v) {
+            if (meli_normalizar_texto((string)($v['name'] ?? '')) === $tipoNorm) {
+                $atributos[] = ['id' => $id, 'value_id' => (string)$v['id'], 'value_name' => (string)$v['name']];
+                $usados[$id] = true;
+                break;
+            }
+        }
+    }
+
     return ['atributos' => $atributos, 'extras' => $extras];
 }
 
@@ -700,6 +723,11 @@ function meli_publicar_propiedad(array $propiedad): array
     $metodo = $existente ? 'PUT' : 'POST';
     $url = MELI_API . '/items' . ($existente ? '/' . $existente : '');
     if ($existente) unset($payload['category_id'], $payload['listing_type_id'], $payload['description']); // En un update ML no permite cambiar categoría ni tipo de publicación; la descripción se actualiza aparte (más abajo)
+    // El subtipo (Dúplex, Tríplex…) se manda solo en el alta: en las ya
+    // publicadas no se toca, para no arriesgar que ML rechace la edición entera.
+    if ($existente) {
+        $payload['attributes'] = array_values(array_filter($payload['attributes'], fn($a) => !in_array($a['id'], ['HOUSE_PROPERTY_SUBTYPE', 'APARTMENT_PROPERTY_SUBTYPE'], true)));
+    }
 
     $r = meli_http($metodo, $url, [
         'headers' => ['Authorization: Bearer ' . $token],

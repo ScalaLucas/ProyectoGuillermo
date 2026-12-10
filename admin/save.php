@@ -254,6 +254,11 @@ seg_log($esNueva ? 'propiedad_creada' : 'propiedad_editada', $id . ' · ' . $tip
 // --- Mercado Libre ---
 $msg = 'ok';
 if (!empty($fotos)) {
+    // Subir las fotos a ML puede tardar: que no se corte a mitad de camino por
+    // tiempo ni porque se cierre la página (si no, la propiedad queda sin
+    // publicar y sin el aviso de qué pasó).
+    @set_time_limit(300);
+    ignore_user_abort(true);
     $resultado = meli_publicar_propiedad($propiedad);
     $props = propiedades_cargar();
     foreach ($props as $i => $pr) {

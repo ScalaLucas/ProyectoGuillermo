@@ -14,6 +14,8 @@ foreach ($props as $p) { if (($p['id'] ?? '') === $id) { $propiedad = $p; break;
 
 if (!$propiedad) { header('Location: index.php?msg=meli_err'); exit; }
 
+@set_time_limit(300);
+ignore_user_abort(true);
 $resultado = meli_publicar_propiedad($propiedad);
 
 foreach ($props as $i => $p) {
