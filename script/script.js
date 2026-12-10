@@ -10,7 +10,7 @@ window.GP = {
     wa: "5491146738707",
     instagram: "https://www.instagram.com/marceloragonese.prop/",
     matricula: "Colegio Martillero de La Matanza · Matrícula 070 - 1160",
-    horarios: "Lun a Vie 9 a 13 y 16 a 19 h · Sáb 10 a 13 h · WhatsApp las 24 horas"
+    horarios: "Lun a Vie 10 a 13 y 16 a 19 h · Sáb 10 a 13 h · WhatsApp las 24 horas"
   },
 
   properties: [] // se carga desde api/propiedades.php (ver cargarPropiedades)
@@ -99,6 +99,8 @@ window.GP = {
     var foto = (p.fotos && p.fotos.length)
       ? '<img src="' + esc(p.fotos[0]) + '" alt="' + esc(p.direccion) + '" loading="lazy">'
       : '<span class="card__ph">FOTO · ' + esc(p.tipo) + '</span>';
+    var shareUrl = location.origin + "/propiedad?id=" + encodeURIComponent(p.id);
+    var shareTxt = (p.titulo || p.direccion) + " · " + p.precio;
     return '' +
       '<article class="card reveal" data-id="' + p.id + '">' +
         '<div class="card__media">' +
@@ -110,7 +112,7 @@ window.GP = {
             '<span class="card__tag card__tag--type">' + esc(p.tipo) + '</span>' +
           '</div>' +
           '<button class="card__fav' + (fav ? ' active' : '') + '" data-fav="' + p.id + '" aria-label="Guardar">' + (fav ? '♥' : '♡') + '</button>' +
-          '<a class="card__fav card__share" href="reporte.html?id=' + encodeURIComponent(p.id) + '" target="_blank" aria-label="Compartir / Imprimir reporte" title="Compartir / Imprimir reporte">📤</a>' +
+          '<a class="card__fav card__share" href="https://wa.me/?text=' + encodeURIComponent(shareTxt + "\n" + shareUrl) + '" data-share-title="' + esc(shareTxt) + '" data-share-url="' + esc(shareUrl) + '" target="_blank" rel="noopener" aria-label="Compartir propiedad" title="Compartir propiedad">📤</a>' +
         '</div>' +
         '<div class="card__body">' +
           '<div class="card__zone">' + esc(p.zona) + '</div>' +
@@ -125,7 +127,7 @@ window.GP = {
     $all(".card", container).forEach(function (card) {
       card.addEventListener("click", function (e) {
         if (e.target.closest("[data-fav]")) return;
-        location.href = "propiedad.html?id=" + encodeURIComponent(card.getAttribute("data-id"));
+        location.href = "propiedad?id=" + encodeURIComponent(card.getAttribute("data-id"));
       });
     });
     $all("[data-fav]", container).forEach(function (btn) {
@@ -136,8 +138,14 @@ window.GP = {
         btn.classList.toggle("active", on);
       });
     });
+    // Compartir la propiedad: en el celular abre el menú del teléfono; si no, sigue al link de WhatsApp.
     $all(".card__share", container).forEach(function (btn) {
-      btn.addEventListener("click", function (e) { e.stopPropagation(); });
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (!navigator.share) return;
+        e.preventDefault();
+        navigator.share({ title: btn.getAttribute("data-share-title"), url: btn.getAttribute("data-share-url") }).catch(function () {});
+      });
     });
   }
 
@@ -214,7 +222,7 @@ window.GP = {
       if (tipo) q.set("tipo", tipo);
       if (zona) q.set("zona", zona);
       if (amb) q.set("amb", amb);
-      location.href = "propiedades.html?" + q.toString();
+      location.href = "propiedades?" + q.toString();
     });
   }
 
@@ -661,7 +669,37 @@ window.GP = {
     var visitaBtn = $("#aside-visita");
     if (visitaBtn) visitaBtn.href = waLink("Hola, quiero solicitar una visita a la propiedad " + p.id + " (" + p.direccion + ").");
     var reporteBtn = $("#aside-reporte");
-    if (reporteBtn) reporteBtn.href = "reporte.html?id=" + encodeURIComponent(p.id);
+    if (reporteBtn) {
+      reporteBtn.href = "reporte?id=" + encodeURIComponent(p.id);
+      reporteBtn.textContent = "🖨️ Imprimir reporte";
+
+      /* Compartir la propiedad (el link a esta página), aparte del reporte. */
+      var shareUrl = location.origin + "/propiedad?id=" + encodeURIComponent(p.id);
+      var shareTxt = tituloMostrado + " · " + p.precio;
+      var mini = "margin:0;padding:10px 6px;font-size:12.5px;";
+      var share = document.createElement("div");
+      share.style.marginBottom = "11px";
+      share.innerHTML = '<div style="font-size:12.5px;color:#8a887f;margin-bottom:6px">Compartir esta propiedad</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' +
+        '<a class="btn btn--wa" style="' + mini + '" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(shareTxt + "\n" + shareUrl) + '">WhatsApp</a>' +
+        '<a class="btn btn--dark" style="' + mini + '" href="mailto:?subject=' + encodeURIComponent(shareTxt) + '&body=' + encodeURIComponent("Te comparto esta propiedad de Marcelo Ragonese Propiedades:\n" + shareTxt + "\n" + shareUrl) + '">Email</a>' +
+        '<button class="btn" type="button" style="' + mini + 'background:none;border:1px solid rgba(18,34,52,.15);color:var(--ink)">Compartir</button>' +
+        '</div>';
+      reporteBtn.parentNode.insertBefore(share, reporteBtn);
+
+      // En el celular abre el menú de compartir del teléfono; en la compu copia el link.
+      var shareBtn = $("button", share);
+      shareBtn.addEventListener("click", function () {
+        if (navigator.share) {
+          navigator.share({ title: shareTxt, url: shareUrl }).catch(function () {});
+          return;
+        }
+        var copiado = function () { shareBtn.textContent = "¡Link copiado!"; };
+        var manual = function () { window.prompt("Copiá el link de la propiedad:", shareUrl); };
+        if (navigator.clipboard) navigator.clipboard.writeText(shareUrl).then(copiado, manual);
+        else manual();
+      });
+    }
 
     var favBtn = $("#aside-fav");
     function syncFav() { var on = !!getFavs()[p.id]; favBtn.innerHTML = (on ? "♥" : "♡") + " " + (on ? "Guardada" : "Guardar"); favBtn.classList.toggle("active", on); }

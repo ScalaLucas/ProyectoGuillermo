@@ -53,7 +53,8 @@ Notas: sobreescribir archivos existentes funciona siempre. **Crear un archivo nu
 - `api/propiedades.php` entrega solo las propiedades activas con fotos. Filtros y zonas del sitio salen de los datos reales.
 - `api/lead.php` recibe consultas del sitio. `api/chat.php` + `script/chat.js`: asistente IA (Gemini, con reintentos y mensaje amable si hay demasiada demanda).
 - **Marca de agua en las fotos de la web** (logo MR centrado, tenue, ~46 % del ancho; constantes `WM_*` en `api/propiedades.php`). Las fotos originales de `assets/propiedades/` **no se modifican**. `api/propiedades.php` reescribe cada ruta de foto a `api/propiedades.php?foto=ARCHIVO&v=HASH`; la primera vez se genera la copia con GD y queda como **archivo estático** en `assets/wm-<WM_VERSION>/` (el listado apunta a ese archivo cuando existe, así lo sirve el hosting directo y rápido; mientras no exista, apunta a `api/propiedades.php?foto=` que lo genera). Para regenerar todas: subir `WM_VERSION`. Si algo falla se sirve la original. Toda foto nueva subida desde el panel la recibe automáticamente. El JSON guardado, el panel y **Mercado Libre siguen usando las originales sin marca** (ML suele rechazar marcas de agua; si se quisiera probar en ML hay que cambiar `meli.php`). Para cambiar el estilo: editar `WM_*` y subir `WM_VERSION` (después conviene recorrer las URLs de a poco, sin saturar el hosting). Las propiedades migradas de Urbano ya traían su propia marca en la foto original.
-- Nombre comercial unificado: **Marcelo Ragonese Propiedades** (no "Inmobiliaria"). Dirección: Bolívar 699, Ramos Mejía.
+- Nombre comercial unificado: **Marcelo Ragonese Propiedades** (no "Inmobiliaria"). Dirección: Bolívar 699, Ramos Mejía. Horario: lunes a viernes 10 a 13 y 16 a 19 h, sábados 10 a 13 h, WhatsApp 24 h (en `api/negocio.php`, `script/script.js` e `index.html`).
+- **Direcciones sin ".html"** (desde 2026-11): `/propiedades`, `/propiedad?id=…`, `/favoritos`, `/reporte`. Las resuelve el `.htaccess` de la raíz (solo reglas de reescritura; el caché lo maneja Cloudflare). Los links internos ya apuntan sin ".html"; las viejas con ".html" redirigen. Botón "Compartir" en tarjetas y ficha (en el celular abre el menú del teléfono; si no, WhatsApp).
 
 ## Integración con Mercado Libre (`api/meli.php`)
 
@@ -61,7 +62,9 @@ Notas: sobreescribir archivos existentes funciona siempre. **Crear un archivo nu
 - Categoría según tipo + operación (`MELI_CATEGORIAS`). Ciudad según zona con `meli_ciudad_para_zona()`: tolera tildes y variantes ("Ramos Mejía Sur/Norte", "San Justo (Centro)"...). Si una zona no mapea, el panel muestra "Esa zona todavía no está mapeada…"; se arregla agregando la localidad en `MELI_CIUDADES` (ML trabaja a nivel partido: La Matanza, Tres de Febrero, Morón…).
 - **Capital Federal (CABA)**: `meli_ubicacion_para_zona()` reconoce cualquier barrio de CABA (lista `MELI_CABA_BARRIOS`, tomada de la API pública de ML) o "CABA"/"Capital Federal" y manda provincia `AR-C` + ciudad única + barrio; el resto sigue con `AR-B`. Si ML rechazara `AR-C`, el panel mostrará "no aceptó la ubicación".
 - Los atributos se emparejan **por nombre** con los de la categoría de ML (`meli_construir_atributos`); lo que no tiene equivalente se agrega como texto a la descripción. Por eso no conviene renombrar claves internas de características.
-- `admin/meli-verificar.php` consulta si la publicación sigue existiendo; `meli-retry.php` reintenta.
+- `admin/meli-verificar.php` consulta el estado real de la publicación (activa, pausada, en revisión…) y el listado lo muestra; si está cerrada la desvincula. `meli-retry.php` reintenta.
+- Localidades: `meli_localidades()` arma el índice de partidos y barrios de CABA y todo el GBA desde la API pública de ML (cache 30 días en `api/data/meli_localidades.json`), así cualquier zona se reconoce sin cargarla a mano.
+- Al editar una publicación existente se manda solo lo que ML deja modificar (arreglo del 2026-11-20); al guardar, la búsqueda de ML tarda ~15 min en reflejarlo. **No borrar y volver a publicar**: la publicación pierde antigüedad y queda última.
 - `api/meli-webhook.php` está pensado para avisar por WhatsApp/mail cuando llega una **pregunta** en ML. Requiere WhatsApp Business API (variables `WABA_*` en `api/config.php`, hoy sin completar) y registrar la URL en la app de ML Developers. No está confirmado que el botón "Contactar" de Inmuebles genere ese tipo de evento.
 
 ## Panel de alquileres (`alquileres/`)
@@ -85,7 +88,7 @@ Notas: sobreescribir archivos existentes funciona siempre. **Crear un archivo nu
 
 ## Otras piezas entregadas
 
-Tarjeta personal, manual de marca, talonarios, piezas de Instagram y QR (PDF de página completa y solo-QR para carteles). QR siempre verificar que decodifique antes de entregar.
+Tarjeta personal, manual de marca, talonarios, piezas de Instagram y QR (PDF de página completa y solo-QR para carteles). QR siempre verificar que decodifique antes de entregar. Franja del calendario de fin de año para La Impronta en `calendario/` (PDF y SVG editables, vistas previas, QR y `generar-franja.py` que la genera; no se publica en la web).
 
 ## Estado y pendientes
 
@@ -94,6 +97,8 @@ Tarjeta personal, manual de marca, talonarios, piezas de Instagram y QR (PDF de 
 **Pendiente / a confirmar:**
 - Importación masiva de ~143 contratos desde planilla (falta que llegue el archivo).
 - Propiedad `LP812735` (terreno, Roque Sáenz Peña) tiene la zona "Villa del Dique" (dato mal cargado): corregirla para poder publicarla en ML.
+- Mercado Libre (estado al 2026-12-02): `LP301875` (La Fraternidad, Gral. Rodríguez) se asigna mal a La Matanza; lote `LP109775` sin dato de acceso al terreno (LAND_ACCESS); ~26 propiedades sin publicar, a corregir a mano; 4 desvinculadas por estar cerradas en ML (Díaz Vélez 456 1, Constitución 1461, Necochea 1211 - 2, San Martín 754), se pueden volver a publicar desde el panel.
+- En el servidor quedaron dos archivos de diagnóstico de la otra computadora: `admin/diag-meli-whoami.php` (ya neutralizado, responde 404) y `admin/_tmp_meli_whoami.php` (activo, protegido con clave en la URL; muestra datos de la cuenta de ML). Conviene neutralizar este último sobreescribiéndolo con un stub.
 - Ficha de **inmobiliaria verificada** (nombre + tilde azul) en ML: es un trámite con Mercado Libre, no se controla desde el código. La cuenta conectada muestra el nickname `Marcelorpropiedades`; antes había quedado conectada una cuenta de prueba (nickname `Mr2026…`), ya reemplazada.
 - Derivar el botón "Contactar" de ML a WhatsApp: pendiente de saber si ML lo permite (revisar con su ejecutivo; el teléfono de contacto debería estar en formato celular `+54 9 …`).
 - WhatsApp Business API (`WABA_*`) sin configurar; el aviso de consultas ML por WhatsApp no está activo.

@@ -78,7 +78,7 @@ admin_cabecera('Panel', 'index.php');
   <?php if ($msg === 'delete_save_err'): ?><div class="msg msg--err">No se pudo eliminar la propiedad: el servidor no pudo escribir en el archivo de propiedades. Probá de nuevo; si persiste, puede ser un problema de permisos en el hosting.</div><?php endif; ?>
   <?php if ($msg === 'solo_admin'): ?><div class="msg msg--err">Esa acción es solo para administradores.</div><?php endif; ?>
   <?php if ($msg === 'meli_desvinculada'): ?><div class="msg msg--warn">Esa publicación ya no está en Mercado Libre (la borraron o se cerró ahí), así que se desvinculó acá. Si querés volver a publicarla, usá "Reintentar".</div><?php endif; ?>
-  <?php if ($msg === 'meli_verificada'): ?><div class="msg msg--ok">Sigue publicada en Mercado Libre.</div><?php endif; ?>
+  <?php if ($msg === 'meli_verificada'): ?><div class="msg msg--ok">Sigue publicada en Mercado Libre<?php $mlE = (string)($_GET['ml'] ?? ''); $mlT = ['active' => 'ACTIVA (visible en el buscador)', 'paused' => 'PAUSADA (no aparece en el buscador)', 'under_review' => 'EN REVISIÓN por Mercado Libre (no aparece en el buscador)', 'payment_required' => 'PENDIENTE DE PAGO (no aparece en el buscador)', 'inactive' => 'INACTIVA (no aparece en el buscador)'][$mlE] ?? $mlE; echo $mlT !== '' ? ': ' . admin_html($mlT) : ''; ?>.</div><?php endif; ?>
 
   <div class="card" style="margin-bottom:20px">
     <b>★ Destacadas en la página principal · <?= $totalDestacadas ?> de <?= ADMIN_DESTACADAS_MAX ?></b>

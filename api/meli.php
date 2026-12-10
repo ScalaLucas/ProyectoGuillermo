@@ -50,6 +50,8 @@ const MELI_CATEGORIAS = [
     'Local' => ['Venta' => 'MLA79244', 'Alquiler' => 'MLA79243'],
     'Salón' => ['Venta' => 'MLA79244', 'Alquiler' => 'MLA79243'], // ML no tiene categoría propia; entra en Locales
     'Oficina' => ['Venta' => 'MLA401684', 'Alquiler' => 'MLA50539'],
+    'Cochera' => ['Venta' => 'MLA50543', 'Alquiler' => 'MLA50542'], // (confirmado contra la API pública de categorías el 2026-10-25)
+    'Depósito' => ['Venta' => 'MLA1477', 'Alquiler' => 'MLA1476'],   // "Depósitos y Galpones" (idem)
 ];
 
 // zona (nuestra web) => id de ciudad de Mercado Libre. Los items de Inmuebles
@@ -71,6 +73,11 @@ const MELI_CIUDADES = [
     'Ituzaingó' => 'TUxBQ0lUVTNjNDFm',
     'Haedo' => 'TUxBQ01PUmI1NTBj',             // Morón
     'Villa Sarmiento' => 'TUxBQ01PUmI1NTBj',   // Morón
+    'Morón' => 'TUxBQ01PUmI1NTBj',
+    'Castelar' => 'TUxBQ01PUmI1NTBj',          // Morón
+    'El Palomar' => 'TUxBQ01PUmI1NTBj',        // Morón
+    'Nordelta' => 'TUxBQ1RJRzk0ZjQw',          // Tigre (G.B.A. Norte)
+    'Tigre' => 'TUxBQ1RJRzk0ZjQw',
 ];
 
 /**
@@ -176,6 +183,61 @@ function meli_normalizar(string $s): string
     return trim($s);
 }
 
+// Índice de localidades de Mercado Libre para CABA y todo el GBA (Norte, Oeste y Sur):
+// cada partido y cada barrio, con el id de ciudad y de barrio que espera la API.
+// Se arma desde la API pública de ML y queda guardado en data/ por 30 días.
+// Así Marcelo puede cargar cualquier zona sin agregarla a mano en las listas de arriba.
+define('MELI_LOCALIDADES_PATH', __DIR__ . '/data/meli_localidades.json');
+const MELI_ESTADOS_GBA = ['TUxBUEdSQWU4ZDkz', 'TUxBUEdSQWVmNTVm', 'TUxBUEdSQXJlMDNm']; // G.B.A. Norte, Oeste y Sur.
+
+function meli_localidades(): array
+{
+    $raw = @file_get_contents(MELI_LOCALIDADES_PATH);
+    $cache = $raw ? json_decode($raw, true) : null;
+    if (is_array($cache) && ($cache['generado'] ?? 0) > time() - 30 * 86400) return $cache['lista'];
+
+    $ciudades = [];
+    foreach (MELI_ESTADOS_GBA as $estado) {
+        $r = meli_http('GET', MELI_API . '/classified_locations/states/' . $estado);
+        if (!$r['ok']) return $cache['lista'] ?? [];
+        foreach ((array)($r['body']['cities'] ?? []) as $c) $ciudades[] = [$c['id'], 'AR-B'];
+    }
+    $ciudades[] = [MELI_CABA_CIUDAD, 'AR-C'];
+    $lista = [];
+    foreach ($ciudades as [$ciudadId, $provincia]) {
+        $r = meli_http('GET', MELI_API . '/classified_locations/cities/' . $ciudadId);
+        if (!$r['ok']) return $cache['lista'] ?? [];
+        $lista[] = [meli_normalizar((string)($r['body']['name'] ?? '')), $ciudadId, null, $provincia];
+        foreach ((array)($r['body']['neighborhoods'] ?? []) as $b) {
+            $lista[] = [meli_normalizar((string)$b['name']), $ciudadId, $b['id'], $provincia];
+        }
+    }
+    @file_put_contents(MELI_LOCALIDADES_PATH, json_encode(['generado' => time(), 'lista' => $lista]), LOCK_EX);
+    return $lista;
+}
+
+// Busca en la zona el nombre más largo del índice (palabras completas).
+// Si ese nombre existe en dos partidos distintos (ej. "Beccar"), no adivina: devuelve null.
+function meli_ubicacion_automatica(string $zona): ?array
+{
+    $zn = ' ' . meli_normalizar($zona) . ' ';
+    $mejores = [];
+    $largo = 0;
+    foreach (meli_localidades() as [$nombre, $ciudad, $barrio, $provincia]) {
+        if ($nombre === '' || !str_contains($zn, ' ' . $nombre . ' ')) continue;
+        if (strlen($nombre) > $largo) {
+            $mejores = [];
+            $largo = strlen($nombre);
+        }
+        if (strlen($nombre) === $largo) $mejores[] = ['ciudad' => $ciudad, 'provincia' => $provincia, 'barrio' => $barrio];
+    }
+    if (!$mejores || count(array_unique(array_column($mejores, 'ciudad'))) > 1) return null;
+    foreach ($mejores as $m) {
+        if ($m['barrio']) return $m;
+    }
+    return $mejores[0];
+}
+
 /**
  * Ubicación para ML a partir de la zona cargada en el panel. Primero las zonas
  * del oeste/GBA (MELI_CIUDADES); si no, Capital Federal: reconoce el nombre de
@@ -185,6 +247,9 @@ function meli_normalizar(string $s): string
  */
 function meli_ubicacion_para_zona(string $zona): ?array
 {
+    // Primero la lista completa de ML; las listas a mano quedan de respaldo.
+    $auto = meli_ubicacion_automatica($zona);
+    if ($auto) return $auto;
     $ciudad = meli_ciudad_para_zona($zona);
     if ($ciudad) return ['ciudad' => $ciudad, 'provincia' => 'AR-B', 'barrio' => null];
     $zn = ' ' . meli_normalizar($zona) . ' ';
@@ -199,6 +264,13 @@ function meli_ubicacion_para_zona(string $zona): ?array
     foreach (['capital federal', 'caba', 'ciudad autonoma de buenos aires'] as $k) {
         if (str_contains($zn, ' ' . $k . ' ')) {
             return ['ciudad' => MELI_CABA_CIUDAD, 'provincia' => 'AR-C', 'barrio' => null];
+        }
+    }
+    // Último intento: la localidad aparece en cualquier parte de la zona,
+    // no solo al principio (ej. "Miradores de la Bahia | Bahia Grande | Nordelta").
+    foreach (MELI_CIUDADES as $nombre => $id) {
+        if (str_contains($zn, ' ' . meli_normalizar($nombre) . ' ')) {
+            return ['ciudad' => $id, 'provincia' => 'AR-B', 'barrio' => null];
         }
     }
     return null;
@@ -627,7 +699,7 @@ function meli_publicar_propiedad(array $propiedad): array
     $existente = $propiedad['meli_item_id'] ?? null;
     $metodo = $existente ? 'PUT' : 'POST';
     $url = MELI_API . '/items' . ($existente ? '/' . $existente : '');
-    if ($existente) unset($payload['category_id']); // ML no permite cambiar categoría en un update
+    if ($existente) unset($payload['category_id'], $payload['listing_type_id'], $payload['description']); // En un update ML no permite cambiar categoría ni tipo de publicación; la descripción se actualiza aparte (más abajo)
 
     $r = meli_http($metodo, $url, [
         'headers' => ['Authorization: Bearer ' . $token],

@@ -1,32 +1,18 @@
-# HTML: nunca cachear
-<IfModule mod_expires.c>
-  ExpiresActive On
-  ExpiresByType text/html "access plus 0 seconds"
-  ExpiresByType text/css "access plus 1 hours"
-  ExpiresByType application/javascript "access plus 1 hours"
-  ExpiresByType application/json "access plus 1 hours"
-  ExpiresByType image/webp "access plus 1 month"
-  ExpiresByType image/jpeg "access plus 1 month"
-  ExpiresByType image/png "access plus 1 month"
-  ExpiresByType image/svg+xml "access plus 1 month"
-  ExpiresByType font/woff2 "access plus 1 month"
-</IfModule>
+# URLs sin ".html" (/propiedades, /propiedad?id=..., /favoritos, /reporte).
+# Este es el .htaccess que corre en producción: tiene solo estas reglas a propósito
+# (el caché lo maneja Cloudflare; el .htaccess anterior con reglas de caché nunca se subió).
+<IfModule mod_rewrite.c>
+RewriteEngine On
 
-<IfModule mod_headers.c>
-  <FilesMatch "\.(html|css|js|mjs|json)$">
-    Header set Cache-Control "no-cache, must-revalidate"
-  </FilesMatch>
-  <FilesMatch "\.(webp|jpg|jpeg|png|svg|woff|woff2)$">
-    Header set Cache-Control "public, max-age=2592000"
-  </FilesMatch>
-</IfModule>
+# /index.html  ->  /
+RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+RewriteRule ^index\.html$ / [R=301,L]
 
-<IfModule mod_mime.c>
-  AddType image/webp .webp
-  AddType application/javascript .js
-  AddType application/javascript .mjs
-  AddType text/css .css
-</IfModule>
+# /propiedades.html?op=Alquiler  ->  /propiedades?op=Alquiler  (idem las otras tres páginas)
+RewriteCond %{THE_REQUEST} \s/+(propiedades|propiedad|favoritos|reporte)\.html[\s?] [NC]
+RewriteRule ^(propiedades|propiedad|favoritos|reporte)\.html$ /$1 [R=301,L]
 
-# No listar directorios
-Options -Indexes
+# /propiedades  ->  se sirve propiedades.html (sin cambiar la dirección que ve el visitante)
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+RewriteRule ^(propiedades|propiedad|favoritos|reporte)/?$ $1.html [L]
+</IfModule>

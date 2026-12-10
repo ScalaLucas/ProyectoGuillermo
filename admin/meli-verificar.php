@@ -28,4 +28,4 @@ if (!$r['existe']) {
     exit;
 }
 
-header('Location: index.php?msg=meli_verificada');
+header('Location: index.php?msg=meli_verificada&ml=' . urlencode((string)($r['status'] ?? '')));

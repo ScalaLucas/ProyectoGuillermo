@@ -92,7 +92,7 @@
       var wrap = document.createElement("div");
       wrap.className = "ai-msg ai-msg--bot ai-props";
       wrap.innerHTML = props.map(function (p) {
-        return '<a class="ai-prop-card" href="propiedad.html?id=' + encodeURIComponent(p.id) + '">' +
+        return '<a class="ai-prop-card" href="propiedad?id=' + encodeURIComponent(p.id) + '">' +
           '<div class="ai-prop-card__body">' +
           '<div class="ai-prop-card__zone">' + escHTML(p.zona) + " · " + escHTML(p.tipo) + '</div>' +
           '<div class="ai-prop-card__addr">' + escHTML(p.direccion) + '</div>' +
