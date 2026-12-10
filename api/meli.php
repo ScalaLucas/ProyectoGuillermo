@@ -43,8 +43,10 @@ const MELI_CATEGORIAS = [
     'Casa' => ['Venta' => 'MLA401685', 'Alquiler' => 'MLA1467'],
     'Chalet' => ['Venta' => 'MLA401685', 'Alquiler' => 'MLA1467'], // ML no tiene categoría propia; entra en Casas
     'PH' => ['Venta' => 'MLA105182', 'Alquiler' => 'MLA105181'],
-    'Dúplex' => ['Venta' => 'MLA401685', 'Alquiler' => 'MLA1467'], // ML no tiene categoría propia; entra en Casas
-    'Tríplex' => ['Venta' => 'MLA401685', 'Alquiler' => 'MLA1467'], // ML no tiene categoría propia; entra en Casas
+    // Dúplex y Tríplex: ML los toma como PH (en Casas daba error), así que van a
+    // la categoría PH. En la web siguen mostrándose como Dúplex / Tríplex.
+    'Dúplex' => ['Venta' => 'MLA105182', 'Alquiler' => 'MLA105181'],
+    'Tríplex' => ['Venta' => 'MLA105182', 'Alquiler' => 'MLA105181'],
     'Terreno' => ['Venta' => 'MLA401687', 'Alquiler' => 'MLA1494'],
     'Lote' => ['Venta' => 'MLA401687', 'Alquiler' => 'MLA1494'], // igual que Terreno
     'Local' => ['Venta' => 'MLA79244', 'Alquiler' => 'MLA79243'],
