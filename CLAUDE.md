@@ -37,6 +37,8 @@ Se usa el conector MCP de Hostinger (`hostinger-hosting-mcp`, instalado con `npm
 3. Verificar leyendo el archivo con `hosting_getWebsiteFileContentV1` (máx. 5000 líneas por llamada) o abriendo la página.
 4. Después de subir `api/*` comprobar que `api/propiedades.php` sigue devolviendo todas las propiedades.
 
+**Copia de seguridad de los datos (solo lectura):** `hosting_files_website-content` NO sirve para copiar archivos grandes (devuelve el texto alterado: faltan bytes y el JSON puede quedar roto). Para una copia exacta: con las credenciales de `hosting_files_generate-upload-url`, hacer `GET {raíz}/api/raw/public_html/{ruta}` (raíz = la URL TUS sin `/api/tus/...`) con los headers `X-Auth` y `X-Auth-Rest`; verificar el tamaño contra `hosting_files_list-website-and-directories` (listar carpeta por carpeta: la raíz se corta en 1000 entradas). Las copias van a `C:\Users\Administrador\InmobiliariaGuillermo\respaldos\` (fuera del repo: tienen datos personales; nunca a GitHub). Primera copia: 2026-12-09 (40 archivos: contratos y sus 30 respaldos diarios, recibos, avisos, propiedades, usuarios y bitácora; sin el token de ML).
+
 Notas: sobreescribir archivos existentes funciona siempre. **Crear un archivo nuevo por esta vía quedó con 403** al abrirlo (probablemente permisos); para algo nuevo, mejor reutilizar un archivo existente. No hay herramienta para borrar archivos: para neutralizar uno se lo sobreescribe con un stub. Los scripts de despliegue eran temporales (no están en el repo): se rearman en minutos con el algoritmo de arriba.
 
 ## Panel de propiedades (`admin/`)
@@ -98,7 +100,7 @@ Tarjeta personal, manual de marca, talonarios, piezas de Instagram y QR (PDF de 
 - Importación masiva de ~143 contratos desde planilla (falta que llegue el archivo).
 - Propiedad `LP812735` (terreno, Roque Sáenz Peña) tiene la zona "Villa del Dique" (dato mal cargado): corregirla para poder publicarla en ML.
 - Mercado Libre (estado al 2026-12-02): `LP301875` (La Fraternidad, Gral. Rodríguez) se asigna mal a La Matanza; lote `LP109775` sin dato de acceso al terreno (LAND_ACCESS); ~26 propiedades sin publicar, a corregir a mano; 4 desvinculadas por estar cerradas en ML (Díaz Vélez 456 1, Constitución 1461, Necochea 1211 - 2, San Martín 754), se pueden volver a publicar desde el panel.
-- En el servidor quedaron dos archivos de diagnóstico de la otra computadora: `admin/diag-meli-whoami.php` (ya neutralizado, responde 404) y `admin/_tmp_meli_whoami.php` (activo, protegido con clave en la URL; muestra datos de la cuenta de ML). Conviene neutralizar este último sobreescribiéndolo con un stub.
+- En el servidor quedan dos archivos de diagnóstico viejos, `admin/diag-meli-whoami.php` y `admin/_tmp_meli_whoami.php`, ambos neutralizados (stub que responde 404; el segundo desde 2026-12-09). No se pueden borrar con el conector.
 - Ficha de **inmobiliaria verificada** (nombre + tilde azul) en ML: es un trámite con Mercado Libre, no se controla desde el código. La cuenta conectada muestra el nickname `Marcelorpropiedades`; antes había quedado conectada una cuenta de prueba (nickname `Mr2026…`), ya reemplazada.
 - Derivar el botón "Contactar" de ML a WhatsApp: pendiente de saber si ML lo permite (revisar con su ejecutivo; el teléfono de contacto debería estar en formato celular `+54 9 …`).
 - WhatsApp Business API (`WABA_*`) sin configurar; el aviso de consultas ML por WhatsApp no está activo.
