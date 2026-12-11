@@ -84,8 +84,8 @@ button,input,select,textarea{font-family:inherit}
 .nav{position:fixed;top:var(--topbar-h);left:0;right:0;z-index:200;height:var(--nav-h);
   display:flex;align-items:center;justify-content:flex-end;
   padding:0 clamp(20px,5vw,60px);
-  background:rgba(246,243,238,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-  color:var(--text);border-bottom:1px solid var(--line);box-shadow:0 1px 24px rgba(110,27,46,.06);
+  background:var(--ink-2);
+  color:#F3E3BC;border-bottom:1px solid rgba(198,161,92,.28);box-shadow:0 6px 24px rgba(40,6,14,.25);
   transition:background .4s ease,color .4s ease,box-shadow .4s ease,border-color .4s ease}
 .nav__links{display:flex;align-items:center;gap:34px}
 .nav__link{font-size:13px;font-weight:600;letter-spacing:.04em;opacity:.9;transition:opacity .2s,color .2s}
