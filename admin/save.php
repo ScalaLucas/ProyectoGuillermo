@@ -78,6 +78,8 @@ if (($v = $carMetros('carac_lote_fondo')) !== '') $caracteristicas['Principales'
 $carSel = fn(string $nombre) => trim((string)($_POST[$nombre] ?? ''));
 if (($v = $carSel('carac_disposicion')) !== '') $caracteristicas['Principales']['Disposición'] = $v;
 if (($v = $carSel('carac_orientacion')) !== '') $caracteristicas['Principales']['Orientación'] = $v;
+// "Acceso" (Asfalto/Tierra/...): mismo nombre que el atributo de Mercado Libre, obligatorio para terrenos
+if (($v = $carSel('carac_acceso')) !== '') $caracteristicas['Principales']['Acceso'] = $v;
 if (($v = $carSel('carac_tipo_seguridad')) !== '') $caracteristicas['Seguridad']['Tipo de seguridad'] = $v;
 
 // Información privada de la operación: no se muestra en la web pública

@@ -103,11 +103,11 @@ function admin_video_thumb(string $url): ?string
     <div class="row3">
       <div class="field"><label>Precio (texto libre, ej: U$S 60.000)</label><input type="text" name="precio" value="<?= admin_html($p['precio'] ?? '') ?>" required></div>
       <div class="field"><label>m² totales</label><input type="number" name="m2" min="0" value="<?= admin_html((string)($p['m2'] ?? '')) ?>" required></div>
-      <div class="field"><label>Ambientes</label><input type="number" name="amb" min="0" value="<?= admin_html((string)($p['amb'] ?? '')) ?>" required></div>
+      <div class="field" data-vivienda><label>Ambientes</label><input type="number" name="amb" min="0" value="<?= admin_html((string)($p['amb'] ?? '')) ?>" required></div>
     </div>
     <div class="row3">
-      <div class="field"><label>Dormitorios</label><input type="number" name="dorm" min="0" value="<?= admin_html((string)($p['dorm'] ?? 0)) ?>"></div>
-      <div class="field"><label>Baños</label><input type="number" name="banos" min="0" value="<?= admin_html((string)($p['banos'] ?? 0)) ?>"></div>
+      <div class="field" data-vivienda><label>Dormitorios</label><input type="number" name="dorm" min="0" value="<?= admin_html((string)($p['dorm'] ?? 0)) ?>"></div>
+      <div class="field" data-vivienda><label>Baños</label><input type="number" name="banos" min="0" value="<?= admin_html((string)($p['banos'] ?? 0)) ?>"></div>
       <div class="field"><label>&nbsp;</label>
         <label style="flex-direction:row;align-items:center;gap:8px;font-weight:400">
           <input type="checkbox" name="destacada_home" value="1" <?= !empty($p['destacada_home']) ? 'checked' : '' ?> style="width:auto"> ★ Destacar en la página principal (máx. <?= ADMIN_DESTACADAS_MAX ?>)
@@ -131,6 +131,14 @@ function admin_video_thumb(string $url): ?string
     <div class="row3">
       <div class="field"><label>Medida de lote · Frente (m)</label><input type="number" name="carac_lote_frente" min="0" step="0.01" value="<?= admin_html(carac_valor_decimal($p, 'Metros de frente')) ?>" placeholder="Ej: 8.66"></div>
       <div class="field"><label>Medida de lote · Fondo (m)</label><input type="number" name="carac_lote_fondo" min="0" step="0.01" value="<?= admin_html(carac_valor_decimal($p, 'Metros de fondo')) ?>" placeholder="Ej: 30"></div>
+      <div class="field"><label>Acceso al terreno (lotes)</label>
+        <select name="carac_acceso">
+          <option value="">— Sin especificar —</option>
+          <?php foreach (['Asfalto', 'Tierra', 'Ripio', 'Arena', 'Otro'] as $opt): ?>
+            <option <?= carac_valor_texto($p, 'Acceso') === $opt ? 'selected' : '' ?>><?= $opt ?></option>
+          <?php endforeach; ?>
+        </select>
+      </div>
     </div>
     <div class="row3">
       <div class="field"><label>Disposición</label>
@@ -328,6 +336,27 @@ function admin_video_thumb(string $url): ?string
   </div>
 </div>
 
+<script>
+// Terreno / Lote: no tienen ambientes, dormitorios ni baños. Se ocultan esos
+// campos y se guardan en 0 (en la web no se muestran y Mercado Libre no los pide).
+(function () {
+  var tipo = document.querySelector('select[name="tipo"]');
+  if (!tipo) return;
+  function esLote() { return /^(terreno|lote)$/i.test(tipo.value); }
+  function aplicar() {
+    var lote = esLote();
+    document.querySelectorAll('[data-vivienda]').forEach(function (d) {
+      d.style.display = lote ? 'none' : '';
+      var i = d.querySelector('input');
+      if (!i) return;
+      if (lote) { i.value = '0'; i.removeAttribute('required'); }
+      else if (i.name === 'amb') i.setAttribute('required', '');
+    });
+  }
+  tipo.addEventListener('change', aplicar);
+  aplicar();
+})();
+</script>
 <script>
 (function () {
   var modal = document.getElementById('ia-modal');

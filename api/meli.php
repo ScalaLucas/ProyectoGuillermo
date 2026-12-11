@@ -615,6 +615,25 @@ function meli_construir_atributos(string $token, string $categoria, array $propi
         $usados[$id] = true;
     }
 
+    // 2b) Terrenos: Mercado Libre exige "Acceso" (LAND_ACCESS). Si no se cargó
+    //     en el panel y la propiedad tiene pavimento, se manda "Asfalto".
+    if (!isset($usados['LAND_ACCESS']) && isset($porId['LAND_ACCESS'])) {
+        $pav = '';
+        foreach ((array)($propiedad['caracteristicas'] ?? []) as $grupo) {
+            foreach ((array)$grupo as $k => $v) {
+                if (meli_normalizar_texto((string)$k) === 'pavimento') $pav = meli_normalizar_texto((string)$v);
+            }
+        }
+        if ($pav === 'si') {
+            foreach ((array)($porId['LAND_ACCESS']['values'] ?? []) as $val) {
+                if (meli_normalizar_texto((string)($val['name'] ?? '')) === 'asfalto') {
+                    $atributos[] = ['id' => 'LAND_ACCESS', 'value_id' => (string)$val['id']];
+                    $usados['LAND_ACCESS'] = true;
+                }
+            }
+        }
+    }
+
     // 3) Subtipo de vivienda: dentro de "Casas" Mercado Libre distingue Casa /
     //    Chalet / Dúplex / Tríplex / Ph ("Tipo de casa") y dentro de
     //    "Departamentos" Departamento / Dúplex / Tríplex / Ph... ("Tipo de
