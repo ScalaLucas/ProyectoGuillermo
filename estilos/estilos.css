@@ -583,15 +583,6 @@ button,input,select,textarea{font-family:inherit}
   margin-left:calc(var(--h) * -223 / 398)}
 .navidad .footer__logo img{height:104px}
 @media (max-width:640px){.nav-logo{--h:40px}.navidad .footer__logo img{height:90px}}
-/* guirnalda de luces bajo la barra superior */
-.nav-luces{position:absolute;left:0;right:0;bottom:-7px;height:12px;pointer-events:none;overflow:hidden}
-.nav-luces i{position:absolute;top:0;width:7px;height:10px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;
-  animation:nav-titila 2.4s ease-in-out infinite}
-.nav-luces i:nth-child(4n+1){background:#E8C26A;box-shadow:0 0 8px #E8C26A}
-.nav-luces i:nth-child(4n+2){background:#D93A3A;box-shadow:0 0 8px #D93A3A;animation-delay:.6s}
-.nav-luces i:nth-child(4n+3){background:#3FA066;box-shadow:0 0 8px #3FA066;animation-delay:1.2s}
-.nav-luces i:nth-child(4n){background:#FFF4DA;box-shadow:0 0 8px #FFF4DA;animation-delay:1.8s}
-@keyframes nav-titila{0%,100%{opacity:1}50%{opacity:.35}}
 /* nieve suave */
 .nav-nieve{position:fixed;inset:0;pointer-events:none;z-index:150;overflow:hidden}
 .nav-nieve i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.75;
@@ -612,4 +603,4 @@ button,input,select,textarea{font-family:inherit}
 .navidad .list-hero{padding-top:clamp(70px,8vw,90px)}
 .list-hero > .nav-guirnalda,.footer > .nav-guirnalda{height:62px;background-size:200px 62px}
 @media (max-width:640px){.nav-saludo{font-size:12px;padding:6px 14px}.nav-saludo .nav-saludo__extra{display:none}}
-@media (prefers-reduced-motion:reduce){.nav-nieve{display:none}.nav-luces i{animation:none}}
+@media (prefers-reduced-motion:reduce){.nav-nieve{display:none}}

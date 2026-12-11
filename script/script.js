@@ -818,7 +818,7 @@ window.GP = {
 })();
 
 /* ============================================================
-   Navidad: gorro en el logo, guirnalda de luces, nieve suave y
+   Navidad: logo con gorro, guirnaldas colgantes, nieve suave y
    saludo en la portada. Se activa solo del 1 de diciembre al 6 de
    enero (para verlo fuera de fecha: agregar ?navidad=1 a la dirección).
    No toca nada más de la página; fuera de fecha no hace nada.
@@ -854,16 +854,6 @@ window.GP = {
         el.insertAdjacentHTML("afterbegin", '<div class="nav-guirnalda" aria-hidden="true"></div>');
       }
     });
-
-    var barra = document.querySelector(".topbar");
-    if (barra) {
-      var luces = document.createElement("div");
-      luces.className = "nav-luces";
-      var n = Math.ceil(window.innerWidth / 34), html = "";
-      for (var i = 0; i < n; i++) html += '<i style="left:' + (i * 34 + 12) + 'px"></i>';
-      luces.innerHTML = html;
-      barra.appendChild(luces);
-    }
 
     var h1 = document.querySelector(".hero h1");
     if (h1) h1.insertAdjacentHTML("beforebegin", '<p class="nav-saludo">🎄 <span><b>¡Felices Fiestas!</b><span class="nav-saludo__extra"> les desea Marcelo Ragonese Propiedades</span></span></p>');
