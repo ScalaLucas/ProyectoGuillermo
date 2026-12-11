@@ -816,3 +816,66 @@ window.GP = {
     });
   });
 })();
+
+/* ============================================================
+   Navidad: gorro en el logo, guirnalda de luces, nieve suave y
+   saludo en la portada. Se activa solo del 1 de diciembre al 6 de
+   enero (para verlo fuera de fecha: agregar ?navidad=1 a la dirección).
+   No toca nada más de la página; fuera de fecha no hace nada.
+   ============================================================ */
+(function () {
+  var hoy = new Date(), m = hoy.getMonth() + 1, d = hoy.getDate();
+  var enFecha = m === 12 || (m === 1 && d <= 6);
+  if (!enFecha && !/[?&]navidad=1/.test(location.search)) return;
+  document.documentElement.classList.add("navidad");
+
+  var GORRO = '<svg class="nav-gorro" viewBox="0 0 100 80" aria-hidden="true">' +
+    '<defs><linearGradient id="ngr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E0393E"/><stop offset="1" stop-color="#9E1420"/></linearGradient>' +
+    '<radialGradient id="ngb" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E4DCCF"/></radialGradient></defs>' +
+    '<path d="M14 58 C18 30 40 10 62 12 C78 13 88 26 90 44 C84 34 76 30 70 34 C66 42 64 50 64 58 Z" fill="url(#ngr)"/>' +
+    '<rect x="8" y="52" width="62" height="17" rx="8.5" fill="url(#ngb)"/>' +
+    '<circle cx="89" cy="50" r="9" fill="url(#ngb)"/></svg>';
+
+  function ponerGorro(img) {
+    if (!img || img.parentNode.classList.contains("nav-logo")) return;
+    var w = document.createElement("span");
+    w.className = "nav-logo";
+    img.parentNode.insertBefore(w, img);
+    w.appendChild(img);
+    w.insertAdjacentHTML("beforeend", GORRO);
+  }
+
+  function iniciar() {
+    ponerGorro(document.querySelector(".topbar__icon"));
+    ponerGorro(document.querySelector(".footer__logo img"));
+
+    var barra = document.querySelector(".topbar");
+    if (barra) {
+      var luces = document.createElement("div");
+      luces.className = "nav-luces";
+      var n = Math.ceil(window.innerWidth / 34), html = "";
+      for (var i = 0; i < n; i++) html += '<i style="left:' + (i * 34 + 12) + 'px"></i>';
+      luces.innerHTML = html;
+      barra.appendChild(luces);
+    }
+
+    var h1 = document.querySelector(".hero h1");
+    if (h1) h1.insertAdjacentHTML("beforebegin", '<p class="nav-saludo">🎄 <span><b>¡Felices Fiestas!</b><span class="nav-saludo__extra"> les desea Marcelo Ragonese Propiedades</span></span></p>');
+
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var nieve = document.createElement("div");
+    nieve.className = "nav-nieve";
+    var copos = window.innerWidth < 700 ? 18 : 34, s = "";
+    for (var k = 0; k < copos; k++) {
+      var t = 2 + Math.random() * 4;
+      s += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + t.toFixed(1) + 'px;height:' + t.toFixed(1) +
+        'px;opacity:' + (0.35 + Math.random() * 0.5).toFixed(2) + ';animation-duration:' + (9 + Math.random() * 10).toFixed(1) +
+        's;animation-delay:-' + (Math.random() * 18).toFixed(1) + 's;--deriva:' + Math.round(Math.random() * 80 - 40) + 'px"></i>';
+    }
+    nieve.innerHTML = s;
+    document.body.appendChild(nieve);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar);
+  else iniciar();
+})();

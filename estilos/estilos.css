@@ -570,3 +570,33 @@ button,input,select,textarea{font-family:inherit}
   .ai-chat__toggle{bottom:90px;right:18px}
   .ai-chat__panel{bottom:0;right:0;left:0;width:100%;max-height:min(78vh,600px);border-radius:20px 20px 0 0}
 }
+
+/* ============================================================
+   Navidad (se activa sola del 1/12 al 6/1 desde script.js:
+   clase "navidad" en <html>). Fuera de esas fechas no se ve nada.
+   ============================================================ */
+.nav-logo{position:relative;display:inline-block;flex:none;line-height:0}
+.nav-gorro{position:absolute;pointer-events:none;width:50%;right:-9%;top:-34%;transform:rotate(18deg);
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.footer__logo .nav-gorro{width:30%;right:14%;top:-14%}
+/* guirnalda de luces bajo la barra superior */
+.nav-luces{position:absolute;left:0;right:0;bottom:-7px;height:12px;pointer-events:none;overflow:hidden}
+.nav-luces i{position:absolute;top:0;width:7px;height:10px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;
+  animation:nav-titila 2.4s ease-in-out infinite}
+.nav-luces i:nth-child(4n+1){background:#E8C26A;box-shadow:0 0 8px #E8C26A}
+.nav-luces i:nth-child(4n+2){background:#D93A3A;box-shadow:0 0 8px #D93A3A;animation-delay:.6s}
+.nav-luces i:nth-child(4n+3){background:#3FA066;box-shadow:0 0 8px #3FA066;animation-delay:1.2s}
+.nav-luces i:nth-child(4n){background:#FFF4DA;box-shadow:0 0 8px #FFF4DA;animation-delay:1.8s}
+@keyframes nav-titila{0%,100%{opacity:1}50%{opacity:.35}}
+/* nieve suave */
+.nav-nieve{position:fixed;inset:0;pointer-events:none;z-index:150;overflow:hidden}
+.nav-nieve i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.75;
+  animation:nav-cae linear infinite}
+@keyframes nav-cae{to{transform:translate3d(var(--deriva,20px),105vh,0)}}
+/* saludo en la portada */
+.nav-saludo{display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;padding:7px 16px;border-radius:999px;
+  background:rgba(110,27,46,.75);border:1px solid rgba(198,161,92,.55);color:#F3E3BC;
+  font-size:13px;font-weight:600;letter-spacing:.06em;backdrop-filter:blur(4px)}
+.nav-saludo b{color:var(--accent);font-weight:800}
+@media (max-width:640px){.nav-saludo{font-size:12px;padding:6px 14px}.nav-saludo .nav-saludo__extra{display:none}}
+@media (prefers-reduced-motion:reduce){.nav-nieve{display:none}.nav-luces i{animation:none}}
