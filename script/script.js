@@ -818,10 +818,9 @@ window.GP = {
 })();
 
 /* ============================================================
-   Navidad: logo con gorro, guirnaldas (arriba en la portada, a los
-   costados en pantallas anchas, en la franja de título y en el pie),
-   nieve suave y saludo en la portada. Se activa solo del 1 de diciembre
-   al 6 de enero (para verlo fuera de fecha: agregar ?navidad=1).
+   Navidad: logo con gorro, guirnalda en el pie, nieve suave y saludo
+   en la portada. Se activa solo del 1 de diciembre al 6 de enero
+   (para verlo fuera de fecha: agregar ?navidad=1).
    Fuera de fecha no hace nada.
    ============================================================ */
 (function () {
@@ -830,18 +829,13 @@ window.GP = {
   if (!enFecha && !/[?&]navidad=1/.test(location.search)) return;
   document.documentElement.classList.add("navidad");
 
-  // Todas las imágenes navideñas (logo con gorro + 4 guirnaldas) van juntas en
-  // UNA imagen (webp con transparencia) guardada en un archivo que ya existía
-  // en el hosting, porque ahí no se pueden crear archivos nuevos. Cada pieza
-  // se muestra recortando esa imagen. Medidas de la imagen: 1100 x 1025.
-  var SPRITE = "assets/logo-guillermo-old.png?v=20261211f", SW = 1100;
+  // Logo con gorro (fondo transparente, 482 x 300) guardado en un archivo que
+  // ya existía en el hosting, porque ahí no se pueden crear archivos nuevos.
+  // En la barra se muestra solo el "MR" con el gorro, recortando esa imagen.
+  var SPRITE = "assets/logo-guillermo-old.png?v=20261211g", SW = 482;
   var PIEZAS = {           // x, y, ancho, alto dentro de la imagen
-    logo:   [0, 0, 482, 300],
-    mr:     [122, 0, 277, 218],
-    arriba: [0, 650, 1100, 201],
-    abajo:  [0, 861, 1100, 164],
-    izq:    [500, 0, 167, 640],
-    der:    [677, 0, 156, 640]
+    logo: [0, 0, 482, 300],
+    mr:   [122, 0, 277, 218]
   };
 
   // Crea un recorte. medida: {alto: px} o {ancho: px, frac: fracción del ancho de pantalla}
@@ -878,16 +872,11 @@ window.GP = {
     var pie = document.querySelector(".footer__logo img");
     if (pie) { pie.style.display = "none"; poner(pie, "afterend", recorte("logo", "nav-pie", { alto: function () { return chico() ? 90 : 104; } })); }
 
-    // Guirnaldas
-    var hero = document.querySelector(".hero");
-    if (hero) {
-      poner(hero, "afterbegin", recorte("arriba", "nav-g nav-g--arriba", { ancho: 900, frac: 0.98 }));
-      poner(hero, "afterbegin", recorte("izq", "nav-g nav-g--izq", { alto: 470 }));
-      poner(hero, "afterbegin", recorte("der", "nav-g nav-g--der", { alto: 470 }));
-    }
-    poner(document.querySelector(".list-hero"), "afterbegin", recorte("abajo", "nav-g nav-g--franja", { ancho: 720, frac: 0.98 }));
-    poner(document.querySelector(".footer"), "afterbegin", recorte("abajo", "nav-g nav-g--franja", { ancho: 820, frac: 0.98 }));
     window.addEventListener("resize", function () { todos.forEach(medir); });
+
+    // Guirnalda de pino (dibujo liviano, en estilos.css) colgando del borde del pie
+    var footer = document.querySelector(".footer");
+    if (footer) footer.insertAdjacentHTML("afterbegin", '<div class="nav-guirnalda" aria-hidden="true"></div>');
 
     var h1 = document.querySelector(".hero h1");
     if (h1) h1.insertAdjacentHTML("beforebegin", '<p class="nav-saludo">🎄 <span><b>¡Felices Fiestas!</b><span class="nav-saludo__extra"> les desea Marcelo Ragonese Propiedades</span></span></p>');
