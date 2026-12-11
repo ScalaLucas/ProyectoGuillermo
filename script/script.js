@@ -829,25 +829,31 @@ window.GP = {
   if (!enFecha && !/[?&]navidad=1/.test(location.search)) return;
   document.documentElement.classList.add("navidad");
 
-  var GORRO = '<svg class="nav-gorro" viewBox="0 0 100 80" aria-hidden="true">' +
-    '<defs><linearGradient id="ngr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E0393E"/><stop offset="1" stop-color="#9E1420"/></linearGradient>' +
-    '<radialGradient id="ngb" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E4DCCF"/></radialGradient></defs>' +
-    '<path d="M14 58 C18 30 40 10 62 12 C78 13 88 26 90 44 C84 34 76 30 70 34 C66 42 64 50 64 58 Z" fill="url(#ngr)"/>' +
-    '<rect x="8" y="52" width="62" height="17" rx="8.5" fill="url(#ngb)"/>' +
-    '<circle cx="89" cy="50" r="9" fill="url(#ngb)"/></svg>';
-
-  function ponerGorro(img) {
-    if (!img || img.parentNode.classList.contains("nav-logo")) return;
-    var w = document.createElement("span");
-    w.className = "nav-logo";
-    img.parentNode.insertBefore(w, img);
-    w.appendChild(img);
-    w.insertAdjacentHTML("beforeend", GORRO);
-  }
+  // Logo navideño (MR con gorro + nombre, fondo transparente). Va en un archivo
+  // que ya existía en el hosting (no se pueden crear archivos nuevos ahí).
+  // En la barra de arriba se muestra solo la parte del "MR" con el gorro (recorte por CSS).
+  var LOGO = "assets/logo-guillermo-old.png?v=20261211";
 
   function iniciar() {
-    ponerGorro(document.querySelector(".topbar__icon"));
-    ponerGorro(document.querySelector(".footer__logo img"));
+    var icono = document.querySelector(".topbar__icon");
+    if (icono && !icono.parentNode.classList.contains("nav-logo")) {
+      var w = document.createElement("span");
+      w.className = "nav-logo";
+      icono.parentNode.insertBefore(w, icono);
+      w.appendChild(icono);
+      icono.src = LOGO;
+    }
+    var pie = document.querySelector(".footer__logo img");
+    if (pie) pie.src = LOGO;
+
+    // Guirnaldas colgando: del menú en la portada, de la franja de título en
+    // los listados y del borde superior del pie de página.
+    [".hero", ".list-hero", ".footer"].forEach(function (sel) {
+      var el = document.querySelector(sel);
+      if (el && !el.querySelector(":scope > .nav-guirnalda")) {
+        el.insertAdjacentHTML("afterbegin", '<div class="nav-guirnalda" aria-hidden="true"></div>');
+      }
+    });
 
     var barra = document.querySelector(".topbar");
     if (barra) {
