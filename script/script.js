@@ -875,8 +875,11 @@ window.GP = {
     window.addEventListener("resize", function () { todos.forEach(medir); });
 
     // Guirnalda de pino (dibujo liviano, en estilos.css) colgando del borde del pie
+    // y de la línea de abajo de la barra del logo
     var footer = document.querySelector(".footer");
     if (footer) footer.insertAdjacentHTML("afterbegin", '<div class="nav-guirnalda" aria-hidden="true"></div>');
+    var barra = document.querySelector(".topbar");
+    if (barra) barra.insertAdjacentHTML("beforeend", '<div class="nav-guirnalda nav-guirnalda--barra" aria-hidden="true"></div>');
 
     var h1 = document.querySelector(".hero h1");
     if (h1) h1.insertAdjacentHTML("beforebegin", '<p class="nav-saludo">🎄 <span><b>¡Felices Fiestas!</b><span class="nav-saludo__extra"> les desea Marcelo Ragonese Propiedades</span></span></p>');
