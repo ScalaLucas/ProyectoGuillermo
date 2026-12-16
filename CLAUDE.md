@@ -72,6 +72,14 @@ Notas: sobreescribir archivos existentes funciona siempre. **Crear un archivo nu
 - Al editar una publicación existente se manda solo lo que ML deja modificar (arreglo del 2026-11-20); al guardar, la búsqueda de ML tarda ~15 min en reflejarlo. **No borrar y volver a publicar**: la publicación pierde antigüedad y queda última.
 - `api/meli-webhook.php` está pensado para avisar por WhatsApp/mail cuando llega una **pregunta** en ML. Requiere WhatsApp Business API (variables `WABA_*` en `api/config.php`, hoy sin completar) y registrar la URL en la app de ML Developers. No está confirmado que el botón "Contactar" de Inmuebles genere ese tipo de evento.
 
+## Integración con Zonaprop (`api/zonaprop.php`) — EN PREPARACIÓN, APAGADA
+
+- Genera el XML que pide Zonaprop (Open / QuintoAndar, doc: https://open-classifieds.notion.site/arg). **No está subido al servidor** y además `ZONAPROP_ACTIVO = false` (responde 404). Vista previa local: `php api/zonaprop.php <propiedades.json> <salida.xml>` (informa qué queda afuera y qué revisar).
+- **Riesgo principal: Zonaprop da de baja todo aviso que no venga en el XML.** No activar sin acordar antes qué pasa con los avisos cargados a mano y con el cupo del plan. Si no hay avisos para enviar responde 503, nunca una lista vacía.
+- A confirmar con las credenciales (catálogos `/v1/tipopropiedades`, `/v1/ubicaciones`, `/v1/tipopropiedades/{id}/caracteristicas`): nombres de `ZONAPROP_TIPOS` y `ZONAPROP_ZONAS`, y los códigos de ambientes, baños, cocheras, superficie cubierta, etc. Mientras tanto esos datos van como texto en la descripción; los códigos usados son solo los del XML de ejemplo oficial. También falta confirmar `ZONAPROP_CODIGO_INMOBILIARIA`.
+- Zona que no esté en `ZONAPROP_ZONAS` = aviso que no se envía. Usa las fotos originales (sin marca de agua) y nunca incluye `interno`.
+- Al publicarlo: como los archivos nuevos dieron 403 en el hosting, probar primero si abre; si no, moverlo a un archivo existente.
+
 ## Panel de alquileres (`alquileres/`)
 
 - Datos en `alquileres/data/contratos.json` (+ backup diario, últimos 30). Núcleo en `alquileres/lib.php`. Lee propiedades de la web en solo lectura.
@@ -101,7 +109,7 @@ Tarjeta personal, manual de marca, talonarios, piezas de Instagram y QR (PDF de 
 
 **Pendiente / a confirmar:**
 - Importación masiva de ~143 contratos desde planilla (falta que llegue el archivo).
-- Propiedad `LP812735` (terreno, Roque Sáenz Peña) tiene la zona "Villa del Dique" (dato mal cargado): corregirla para poder publicarla en ML.
+- Propiedad `LP812735` (terreno): la zona "Villa del Dique" es correcta, está en Calamuchita, **Córdoba** (antes se creía mal cargada). No se publica en ML porque `meli.php` solo contempla Buenos Aires y CABA.
 - Mercado Libre (estado al 2026-12-02): `LP301875` (La Fraternidad, Gral. Rodríguez) se asigna mal a La Matanza; lote `LP109775` sin dato de acceso al terreno (LAND_ACCESS; desde 2026-12-11 se carga en "Acceso al terreno" del formulario); ~26 propiedades sin publicar, a corregir a mano; 4 desvinculadas por estar cerradas en ML (Díaz Vélez 456 1, Constitución 1461, Necochea 1211 - 2, San Martín 754), se pueden volver a publicar desde el panel.
 - En el servidor quedan dos archivos de diagnóstico viejos, `admin/diag-meli-whoami.php` y `admin/_tmp_meli_whoami.php`, ambos neutralizados (stub que responde 404; el segundo desde 2026-12-09). No se pueden borrar con el conector.
 - Ficha de **inmobiliaria verificada** (nombre + tilde azul) en ML: es un trámite con Mercado Libre, no se controla desde el código. La cuenta conectada muestra el nickname `Marcelorpropiedades`; antes había quedado conectada una cuenta de prueba (nickname `Mr2026…`), ya reemplazada.
